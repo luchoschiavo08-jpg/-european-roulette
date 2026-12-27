@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101713">
+<title>European Roulette</title>
+<style>
+:root{color-scheme:dark;--bg:#101713;--panel:#1b2720;--gold:#d8b56a;--muted:#aab7ad}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#26392d 0,#101713 65%);color:#f7f4e9;font-family:system-ui,-apple-system,Segoe UI,sans-serif;display:flex;justify-content:center;padding:22px 14px calc(28px + env(safe-area-inset-bottom))}
+main{width:min(100%,520px);text-align:center}
+h1{font-family:Georgia,serif;font-weight:600;letter-spacing:.06em;font-size:clamp(25px,7vw,34px);margin:8px 0 4px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 18px}
+.wheel-wrap{position:relative;width:min(88vw,390px);aspect-ratio:1;margin:0 auto 18px;filter:drop-shadow(0 14px 22px #0009)}
+canvas{width:100%;height:100%;display:block}
+.pointer{position:absolute;z-index:2;top:-5px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:30px solid #f3d58b;filter:drop-shadow(0 2px 3px #000)}
+.result{background:linear-gradient(145deg,#24372b,#18241d);border:1px solid #526b54;border-radius:16px;padding:13px 18px;margin:0 auto 14px;max-width:260px}
+.result small{display:block;color:var(--muted);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+#number{font-family:Georgia,serif;font-size:42px;line-height:1.15;font-weight:bold}
+button{border:0;border-radius:999px;background:linear-gradient(135deg,#f0d28b,#b88c43);color:#1b1b14;font-weight:800;font-size:16px;letter-spacing:.08em;padding:15px 42px;min-width:190px;box-shadow:0 5px 0 #795c2c;cursor:pointer}
+button:disabled{opacity:.65;cursor:default}
+.panel{margin:24px auto 0;background:#17221b;border:1px solid #34483a;border-radius:15px;padding:14px;text-align:left}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.panel h2{font-size:14px;letter-spacing:.08em;text-transform:uppercase;margin:0}
+#clear{background:none;box-shadow:none;color:#d8b56a;padding:5px 7px;min-width:0;font-size:12px}
+#history{display:flex;flex-wrap:wrap;gap:8px;min-height:34px}
+.chip{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;border:1px solid #ffffff35}
+.empty{color:var(--muted);font-size:13px}
+.note{font-size:11px;color:#839188;margin:16px 0 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>EUROPEAN ROULETTE</h1>
+  <p class="sub">Ruleta europea · 0–36</p>
+  <div class="wheel-wrap">
+    <div class="pointer"></div>
+    <canvas id="wheel" width="900" height="900" aria-label="Ruleta europea"></canvas>
+  </div>
+  <div class="result"><small>Último resultado</small><div id="number">—</div></div>
+  <button id="spin">GIRAR</button>
+  <section class="panel">
+    <div class="panel-head"><h2>Historial</h2><button id="clear">BORRAR</button></div>
+    <div id="history"><span class="empty">Todavía no hay resultados.</span></div>
+  </section>
+  <p class="note">Selector aleatorio de números para uso recreativo. No incluye apuestas.</p>
+</main>
+<script>
+const order=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+const red=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+const color=n=>n===0?'#16834b':red.has(n)?'#c83232':'#202326';
+const canvas=document.getElementById('wheel'),ctx=canvas.getContext('2d');
+const cx=450,cy=450,R=420,step=2*Math.PI/37;
+function draw(rotation=0){
+ ctx.clearRect(0,0,900,900);
+ ctx.beginPath();ctx.arc(cx,cy,R+13,0,Math.PI*2);ctx.fillStyle='#b68a43';ctx.fill();
+ ctx.beginPath();ctx.arc(cx,cy,R+2,0,Math.PI*2);ctx.fillStyle='#27362b';ctx.fill();
+ order.forEach((n,i)=>{
+  const a=-Math.PI/2+i*step+rotation, b=a+step;
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,R,a,b);ctx.closePath();
+  ctx.fillStyle=color(n);ctx.fill();ctx.strokeStyle='#d7bd83';ctx.lineWidth=2;ctx.stroke();
+  const mid=(a+b)/2,rr=R*.79;
+  ctx.save();ctx.translate(cx+Math.cos(mid)*rr,cy+Math.sin(mid)*rr);ctx.rotate(mid+Math.PI/2);
+  ctx.fillStyle='#fff8e8';ctx.font='bold 27px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(n,0,0);ctx.restore();
+ });
+ ctx.beginPath();ctx.arc(cx,cy,145,0,Math.PI*2);ctx.fillStyle='#b68a43';ctx.fill();
+ ctx.beginPath();ctx.arc(cx,cy,132,0,Math.PI*2);ctx.fillStyle='#18251c';ctx.fill();
+ ctx.beginPath();ctx.arc(cx,cy,112,0,Math.PI*2);ctx.strokeStyle='#d8b56a';ctx.lineWidth=3;ctx.stroke();
+ ctx.fillStyle='#e8d5a7';ctx.font='bold 30px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('EUROPA',cx,cy);
+}
+draw();
+let history=[],busy=false,rotation=0;
+const spin=document.getElementById('spin'),number=document.getElementById('number'),hist=document.getElementById('history');
+function paintHistory(){
+ hist.innerHTML='';
+ if(!history.length){hist.innerHTML='<span class="empty">Todavía no hay resultados.</span>';return;}
+ history.forEach(n=>{const s=document.createElement('span');s.className='chip';s.textContent=n;s.style.background=color(n);hist.appendChild(s);});
+}
+spin.addEventListener('click',()=>{
+ if(busy)return;busy=true;spin.disabled=true;spin.textContent='GIRANDO…';number.textContent='…';
+ const chosen=order[Math.floor(Math.random()*37)];
+ const targetIndex=order.indexOf(chosen);
+ const targetAngle=-(targetIndex*step+step/2);
+ const current=rotation;
+ const extra=6+Math.floor(Math.random()*3);
+ const finalRotation=current+extra*2*Math.PI+targetAngle-((current+targetAngle)%(2*Math.PI));
+ const start=performance.now(),duration=4300;
+ function frame(now){
+  const t=Math.min(1,(now-start)/duration),ease=1-Math.pow(1-t,4);
+  rotation=current+(finalRotation-current)*ease;draw(rotation);
+  if(t<1){requestAnimationFrame(frame);}else{
+   number.textContent=chosen;number.style.color=color(chosen)==='#202326'?'#fff':color(chosen);
+   history.unshift(chosen);history=history.slice(0,20);paintHistory();
+   busy=false;spin.disabled=false;spin.textContent='GIRAR';
+  }
+ }
+ requestAnimationFrame(frame);
+});
+document.getElementById('clear').addEventListener('click',()=>{history=[];paintHistory();});
+</script>
+</body>
+</html>
